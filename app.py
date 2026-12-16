@@ -31,9 +31,93 @@ CREDIT_HISTORY_MAP = {"Good (1)": 1.0, "Bad (0)": 0.0}
 PROPERTY_AREA_MAP = {"Urban": 2.0, "Semiurban": 1.0, "Rural": 0.0}
 
 st.set_page_config(
-    page_title="SVM Loan Eligibility Predictor",
+    page_title="Loan Eligibility Predictor",
     page_icon="🏦",
     layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+st.markdown(
+    """
+    <style>
+        [data-testid="stSidebar"], [data-testid="collapsedControl"] {
+            display: none;
+        }
+        #MainMenu, footer {
+            visibility: hidden;
+        }
+        .stApp {
+            background: linear-gradient(135deg, #061226 0%, #0b1f3a 50%, #102a4c 100%);
+            color: #f1f5f9;
+        }
+        .hero-box {
+            text-align: center;
+            padding: 1.2rem 1rem 1.6rem 1rem;
+            margin-bottom: 1.2rem;
+            background: rgba(15, 39, 71, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .hero-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+        .hero-subtitle {
+            font-size: 1rem;
+            color: #93c5fd;
+            margin: 0;
+        }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            background: rgba(13, 33, 62, 0.85);
+            border: 1px solid rgba(96, 165, 250, 0.28) !important;
+            border-radius: 16px !important;
+            padding: 1.2rem !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+        label, .stSelectbox label, .stNumberInput label {
+            color: #dbeafe !important;
+            font-weight: 500 !important;
+        }
+        div.stButton > button {
+            background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: none;
+            border-radius: 12px;
+            padding: 0.65rem 1.2rem;
+            margin-top: 0.75rem;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+            transition: all 0.2s ease;
+        }
+        div.stButton > button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.55);
+        }
+        .result-approved {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), rgba(4, 120, 87, 0.85));
+            border: 1px solid #34d399;
+            border-radius: 14px;
+            padding: 1.5rem;
+            text-align: center;
+            color: #ecfdf5;
+            margin-bottom: 1rem;
+        }
+        .result-rejected {
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(185, 28, 28, 0.85));
+            border: 1px solid #f87171;
+            border-radius: 14px;
+            padding: 1.5rem;
+            text-align: center;
+            color: #fef2f2;
+            margin-bottom: 1rem;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
@@ -46,22 +130,15 @@ def load_model(path: Path):
 
 
 def main():
-    st.title("🏦 SVM Prediction App")
-    st.caption("String/text inputs mapped to numeric features for `svm.pkl` (`SVC`).")
-
-    with st.sidebar:
-        st.header("Model Details")
-        st.markdown(
-            """
-            - **Estimator:** `SVC` (`kernel='rbf'`)
-            - **Classes:** `N`, `Y`
-            - **Trained Version:** `scikit-learn 1.6.1`
-            """
-        )
-        st.divider()
-        st.warning(
-            "Categorical dropdowns का numeric मध्ये convert होतात? कारण `svm.pkl` हा raw numeric vectors वर train झालेला `SVC` आहे."
-        )
+    st.markdown(
+        """
+        <div class="hero-box">
+            <div class="hero-title">🏦 Loan Eligibility Prediction</div>
+            <p class="hero-subtitle">Fill in the applicant details below to check loan approval status</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     try:
         model = load_model(MODEL_PATH)
@@ -71,42 +148,42 @@ def main():
 
     feature_names = list(getattr(model, "feature_names_in_", EXPECTED_FEATURES))
 
-    left_col, right_col = st.columns([1.35, 1], gap="large")
+    col_input, col_output = st.columns([1.35, 1], gap="large")
 
-    with left_col:
-        st.subheader("1. Applicant & Loan Inputs")
+    with col_input:
+        st.markdown("### 📋 Applicant Details")
         with st.container(border=True):
             c1, c2, c3 = st.columns(3)
 
             with c1:
-                gender_str = st.selectbox("Gender", list(GENDER_MAP.keys()), index=0)
-                married_str = st.selectbox("Married", list(MARRIED_MAP.keys()), index=0)
-                dependents_str = st.selectbox("Dependents", list(DEPENDENTS_MAP.keys()), index=0)
-                education_str = st.selectbox("Education", list(EDUCATION_MAP.keys()), index=0)
+                gender_str = st.selectbox("Gender", list(GENDER_MAP.keys()))
+                married_str = st.selectbox("Married", list(MARRIED_MAP.keys()))
+                dependents_str = st.selectbox("Dependents", list(DEPENDENTS_MAP.keys()))
+                education_str = st.selectbox("Education", list(EDUCATION_MAP.keys()))
 
             with c2:
-                self_emp_str = st.selectbox("Self_Employed", list(SELF_EMPLOYED_MAP.keys()), index=0)
+                self_emp_str = st.selectbox("Self Employed", list(SELF_EMPLOYED_MAP.keys()))
                 applicant_income = st.number_input(
-                    "ApplicantIncome", min_value=0.0, value=5000.0, step=100.0, format="%.2f"
+                    "Applicant Income", min_value=0.0, value=5000.0, step=100.0
                 )
                 coapplicant_income = st.number_input(
-                    "CoapplicantIncome", min_value=0.0, value=0.0, step=100.0, format="%.2f"
+                    "Coapplicant Income", min_value=0.0, value=0.0, step=100.0
                 )
                 loan_amount = st.number_input(
-                    "LoanAmount", min_value=0.0, value=120.0, step=10.0, format="%.2f"
+                    "Loan Amount", min_value=0.0, value=120.0, step=10.0
                 )
 
             with c3:
                 loan_amount_term = st.number_input(
-                    "Loan_Amount_Term", min_value=0.0, value=360.0, step=12.0, format="%.2f"
+                    "Loan Amount Term", min_value=0.0, value=360.0, step=12.0
                 )
-                credit_str = st.selectbox("Credit_History", list(CREDIT_HISTORY_MAP.keys()), index=0)
-                property_str = st.selectbox("Property_Area", list(PROPERTY_AREA_MAP.keys()), index=0)
+                credit_str = st.selectbox("Credit History", list(CREDIT_HISTORY_MAP.keys()))
+                property_str = st.selectbox("Property Area", list(PROPERTY_AREA_MAP.keys()))
 
-            predict_clicked = st.button("Run Prediction", type="primary", use_container_width=True)
+            predict_btn = st.button("Predict Loan Status", use_container_width=True)
 
-    with right_col:
-        st.subheader("2. Prediction Output")
+    with col_output:
+        st.markdown("### 🎯 Prediction Result")
         with st.container(border=True):
             display_df = pd.DataFrame(
                 [[
@@ -125,7 +202,7 @@ def main():
                 columns=feature_names,
             )
 
-            numeric_df = pd.DataFrame(
+            model_df = pd.DataFrame(
                 [[
                     GENDER_MAP[gender_str],
                     MARRIED_MAP[married_str],
@@ -142,19 +219,38 @@ def main():
                 columns=feature_names,
             )
 
-            if predict_clicked or "svm_str_prediction" not in st.session_state:
-                pred = model.predict(numeric_df)
-                st.session_state["svm_str_prediction"] = str(np.asarray(pred).ravel()[0])
+            if predict_btn or "prediction" not in st.session_state:
+                pred = model.predict(model_df)
+                st.session_state["prediction"] = str(np.asarray(pred).ravel()[0])
 
-            pred_label = st.session_state["svm_str_prediction"]
-            status_text = "Loan Approved (Y)" if pred_label == "Y" else "Loan Not Approved (N)"
+            result = st.session_state["prediction"]
+            if result == "Y":
+                st.markdown(
+                    """
+                    <div class="result-approved">
+                        <h2 style="margin:0;">✅ Yes — Loan Approved</h2>
+                        <p style="margin:0.4rem 0 0 0; font-size:0.95rem;">
+                            Congratulations! The applicant meets the eligibility criteria.
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    """
+                    <div class="result-rejected">
+                        <h2 style="margin:0;">❌ No — Loan Not Approved</h2>
+                        <p style="margin:0.4rem 0 0 0; font-size:0.95rem;">
+                            Sorry, the applicant does not meet the eligibility criteria.
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
-            st.metric(label="Prediction Result", value=status_text)
-            st.markdown("**Selected Inputs (String View)**")
+            st.markdown("**Applicant Summary**")
             st.dataframe(display_df, use_container_width=True, hide_index=True)
-
-            with st.expander("Mapped Numeric Values Sent to Model"):
-                st.dataframe(numeric_df, use_container_width=True, hide_index=True)
 
 
 if __name__ == "__main__":
